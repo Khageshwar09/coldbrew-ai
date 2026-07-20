@@ -1,5 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import GeneratorForm from "@/components/generate/GeneratorForm";
 import OutputPanel from "@/components/generate/OutputPanel";
@@ -7,9 +10,8 @@ import PromptOptions from "@/components/generate/PromptOptions";
 import RecentGenerations from "@/components/generate/RecentGenerations";
 import TemplateSelector from "@/components/generate/TemplateSelector";
 import { GenerateProvider } from "@/context/GenerateContext";
-import { useSearchParams } from "next/navigation";
 
-export default function GeneratePage() {
+function GenerateContent() {
   const searchParams = useSearchParams();
 
   const selectedTemplate =
@@ -31,7 +33,6 @@ export default function GeneratePage() {
             </p>
           </div>
 
-          {/* Selected Template */}
           {selectedTemplate && (
             <div className="rounded-2xl border border-blue-500/30 bg-blue-500/10 p-5">
               <p className="text-sm text-blue-300">
@@ -44,23 +45,33 @@ export default function GeneratePage() {
             </div>
           )}
 
-          {/* Generator */}
           <div className="grid gap-6 lg:grid-cols-2">
             <GeneratorForm />
             <OutputPanel />
           </div>
 
-          {/* Templates */}
           <TemplateSelector />
 
-          {/* Prompt Options */}
           <PromptOptions />
 
-          {/* Recent */}
           <RecentGenerations />
 
         </div>
       </DashboardLayout>
     </GenerateProvider>
+  );
+}
+
+export default function GeneratePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#071B34] text-white">
+          Loading...
+        </div>
+      }
+    >
+      <GenerateContent />
+    </Suspense>
   );
 }
